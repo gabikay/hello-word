@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ficha de Controle – Castração</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div>
+      <h1>Ficha de Controle – Castração</h1>
+      <p class="sub">Cadastro de animais por senha, responsável, nome do animal e microchip</p>
+    </div>
+    <div class="contador"><strong id="totalRegistros">0</strong><span>cadastros no banco</span></div>
+  </header>
+
+  <nav class="abas" role="tablist">
+    <button class="aba ativa" data-aba="lista">Cadastros</button>
+    <button class="aba" data-aba="form">Novo cadastro</button>
+    <button class="aba" data-aba="importar">Importar planilha</button>
+    <button class="aba" data-aba="dados">Exportar / Backup</button>
+  </nav>
+
+  <main>
+    <!-- LISTA -->
+    <section id="aba-lista" class="painel ativo">
+      <div class="barra">
+        <input id="busca" type="search" placeholder="Buscar por senha, responsável, animal ou microchip…">
+        <select id="filtroCidade"><option value="">Todas as cidades</option></select>
+        <select id="filtroData"><option value="">Todas as datas</option></select>
+        <select id="filtroOrigem"><option value="">Todas as origens</option></select>
+        <label class="check"><input type="checkbox" id="soDuvida"> Só com dúvida <span class="amostra-duvida">amarelo</span></label>
+        <button id="btnLote" class="sec">Preencher cidade e data</button>
+        <button id="btnExportarFiltro" class="sec">Exportar o que está na tela</button>
+      </div>
+      <div id="painelLote" class="lote" hidden>
+        <p class="lote-titulo">Preencher nos <strong id="loteQtd">0</strong> cadastros que estão na tela
+          <span class="info">(use a busca e os filtros para escolher quais)</span></p>
+        <div class="barra">
+          <label>Cidade <input id="loteCidade" list="listaCidades" placeholder="Município"></label>
+          <label>Data da castração <input id="loteData" type="date"></label>
+          <label class="check"><input type="checkbox" id="loteSoVazios" checked> Só onde estiver vazio</label>
+          <button id="btnAplicarLote">Aplicar</button>
+          <button id="btnFecharLote" class="sec">Cancelar</button>
+        </div>
+      </div>
+      <p class="info" id="infoLista"></p>
+      <div class="tabela-wrap">
+        <table id="tabela">
+          <thead>
+            <tr>
+              <th data-col="senha">Senha</th>
+              <th data-col="responsavel">Nome do responsável</th>
+              <th data-col="cpf">CPF do responsável</th>
+              <th data-col="animal">Nome do animal</th>
+              <th data-col="microchip">Microchip</th>
+              <th data-col="data">Data da castração</th>
+              <th data-col="cidade">Cidade</th>
+              <th data-col="especie">Espécie</th>
+              <th data-col="sexo">Sexo</th>
+              <th data-col="origem">Origem</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FORMULÁRIO -->
+    <section id="aba-form" class="painel">
+      <h2 id="tituloForm">Novo cadastro</h2>
+      <form id="formCadastro" autocomplete="off">
+        <input type="hidden" name="id">
+        <div class="grade">
+          <label>Senha *
+            <div class="linha">
+              <input name="senha" required>
+              <button type="button" id="btnProximaSenha" class="sec" title="Usar a próxima senha livre">Próxima</button>
+            </div>
+          </label>
+          <label>Nome do responsável *<input name="responsavel" required></label>
+          <label>Nome do animal *<input name="animal" required></label>
+          <label>Microchip<input name="microchip" inputmode="numeric" placeholder="15 dígitos"></label>
+          <label>Espécie
+            <select name="especie"><option value=""></option><option>Canina</option><option>Felina</option></select>
+          </label>
+          <label>Sexo
+            <select name="sexo"><option value=""></option><option>Macho</option><option>Fêmea</option></select>
+          </label>
+          <label>Raça<input name="raca" placeholder="SRD"></label>
+          <label>Idade<input name="idade" placeholder="ex.: 1A, 9m"></label>
+          <label>CPF do responsável<input name="cpf"></label>
+          <label>Telefone<input name="telefone"></label>
+          <label>Data da castração<input name="data" type="date"></label>
+          <label>Cidade<input name="cidade" list="listaCidades" placeholder="Município"></label>
+          <datalist id="listaCidades"></datalist>
+          <label class="largo">Observações<textarea name="observacoes" rows="2"></textarea></label>
+        </div>
+        <p class="aviso" id="avisoForm"></p>
+        <label class="check" id="caixaConferido" hidden><input type="checkbox" name="conferido"> Já conferi na ficha original — tirar o amarelo</label>
+        <div class="acoes">
+          <button type="submit">Salvar</button>
+          <button type="button" id="btnLimpar" class="sec">Limpar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- IMPORTAR -->
+    <section id="aba-importar" class="painel">
+      <h2>Importar planilha</h2>
+      <p>Escolha a planilha (.xlsx, .xls ou .csv). O sistema acha sozinho as colunas de <b>senha</b>, <b>responsável</b>, <b>animal</b> e <b>microchip</b>. Confira a correspondência antes de importar.</p>
+      <label class="arquivo">
+        <input id="arquivo" type="file" accept=".xlsx,.xls,.xlsm,.csv,.ods">
+        <span>Clique para escolher a planilha ou arraste o arquivo aqui</span>
+      </label>
+
+      <div id="previa" hidden>
+        <div class="barra">
+          <label>Aba da planilha <select id="selAba"></select></label>
+          <label>Linha do cabeçalho <input id="linhaCab" type="number" min="1" style="width:5em"></label>
+        </div>
+        <h3>Correspondência de colunas</h3>
+        <div id="mapa" class="grade"></div>
+        <h3>Prévia (primeiras 10 linhas)</h3>
+        <div class="tabela-wrap"><table id="tabPrevia"><thead></thead><tbody></tbody></table></div>
+        <div class="acoes">
+          <label class="check"><input type="checkbox" id="autoExportar" checked> Exportar os dados organizados logo após importar</label>
+          <button id="btnImportar">Importar para o banco</button>
+        </div>
+        <p class="aviso" id="avisoImport"></p>
+      </div>
+    </section>
+
+    <!-- DADOS -->
+    <section id="aba-dados" class="painel">
+      <h2>Exportar</h2>
+      <div class="acoes">
+        <button id="btnExpXlsx">Exportar tudo (Excel)</button>
+        <button id="btnExpCsv" class="sec">Exportar tudo (CSV)</button>
+      </div>
+      <h2>Backup do banco local</h2>
+      <p>Os dados ficam salvos neste navegador, neste computador. Faça backup de vez em quando — se o histórico do navegador for apagado, o backup é o que recupera tudo.</p>
+      <div class="acoes">
+        <button id="btnBackup" class="sec">Baixar backup (.json)</button>
+        <label class="sec botao-arquivo">Restaurar backup<input id="arqBackup" type="file" accept=".json" hidden></label>
+        <button id="btnApagarTudo" class="perigo">Apagar todos os dados</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" role="status"></div>
+
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
